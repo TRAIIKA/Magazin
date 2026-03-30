@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Импорт товаров{% endblock %}
+{% block content %}
+<h2>Импорт товаров из CSV</h2>
+<form method="post" enctype="multipart/form-data">
+    <div class="mb-3">
+        <label for="file" class="form-label">Файл CSV (разделитель ;)</label>
+        <input type="file" class="form-control" id="file" name="file" accept=".csv" required>
+        <div class="form-text">Ожидаемые колонки: name, description, price, stock, category_id, supplier_id, cost_price</div>
+    </div>
+    <button type="submit" class="btn btn-primary">Загрузить</button>
+    <a href="{{ url_for('import_export.index') }}" class="btn btn-secondary">Отмена</a>
+</form>
+{% endblock %}

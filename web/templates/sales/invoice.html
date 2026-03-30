@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Чек продажи #{{ sale.id }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">Чек продажи №{{ sale.id }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <p><strong>Дата:</strong> {{ sale.date.strftime('%d.%m.%Y %H:%M') }}</p>
+                        <p><strong>Кассир:</strong> {{ sale.user.full_name or sale.user.username }}</p>
+                        <p><strong>Клиент:</strong> {{ sale.customer.name if sale.customer else 'Не указан' }}</p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <img src="{{ qr_code }}" alt="QR-код чека" style="max-width: 120px;">
+                        <p class="small text-muted">Ссылка на чек</p>
+                    </div>
+                </div>
+                <hr>
+                <h5>Товары:</h5>
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Товар</th>
+                            <th>Цена</th>
+                            <th>Кол-во</th>
+                            <th>Скидка</th>
+                            <th>Сумма</th>
+                        </thead>
+                    <tbody>
+                        {% for item in sale.items %}
+                        <tr>
+                            <td>{{ item.product.name }}</td>
+                            <td>{{ item.price }} ₽</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>{{ item.discount }} ₽</td>
+                            <td>{{ (item.price * item.quantity - item.discount) }} ₽</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="4" class="text-end">Итого:</th>
+                            <th>{{ sale.total }} ₽</th>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{{ url_for('sales.list_sales') }}" class="btn btn-secondary">Назад к списку</a>
+                    <button onclick="window.print()" class="btn btn-primary">🖨️ Печать</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style media="print">
+    /* Скрываем всё, что не относится к чеку */
+    body * {
+        visibility: hidden;
+    }
+    .card, .card * {
+        visibility: visible;
+    }
+    .card {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        border: none;
+        box-shadow: none;
+    }
+    .card-header, .card-body {
+        padding: 0.5rem;
+        margin: 0;
+    }
+    .btn, a.btn, button {
+        display: none !important;
+    }
+    /* Убираем фон и лишние отступы */
+    .bg-success {
+        background-color: white !important;
+        color: black !important;
+    }
+    hr {
+        margin: 5px 0;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    th, td {
+        border: 1px solid #ddd;
+        padding: 5px;
+    }
+    /* QR-код остаётся */
+    .text-center img {
+        max-width: 100px;
+    }
+</style>
+{% endblock %}

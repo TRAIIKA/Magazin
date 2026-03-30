@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Мои обращения{% endblock %}
+{% block content %}
+<h2>Мои обращения в поддержку</h2>
+
+{% if messages %}
+    <div class="list-group mt-4">
+        {% for msg in messages %}
+        <div class="list-group-item list-group-item-action flex-column align-items-start mb-3 shadow-sm">
+            <div class="d-flex w-100 justify-content-between">
+                <h5 class="mb-1">Сообщение от {{ msg.created_at.strftime('%d.%m.%Y %H:%M') }}</h5>
+                <span class="badge {% if msg.status == 'new' %}bg-danger{% elif msg.status == 'replied' %}bg-success{% else %}bg-secondary{% endif %}">
+                    {% if msg.status == 'new' %}Новое{% elif msg.status == 'replied' %}Отвечено{% else %}{{ msg.status }}{% endif %}
+                </span>
+            </div>
+            <p class="mb-1 mt-2"><strong>Ваше сообщение:</strong><br>{{ msg.message }}</p>
+            {% if msg.reply %}
+            <div class="mt-2 p-2 bg-light rounded">
+                <strong>Ответ поддержки:</strong><br>{{ msg.reply }}
+            </div>
+            {% else %}
+            <div class="mt-2 text-muted">
+                <em>Ответа пока нет. Ожидайте.</em>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info mt-4">
+        У вас пока нет обращений. Вы можете задать вопрос, нажав на кнопку поддержки справа внизу.
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Админ-панель{% endblock %}
+{% block content %}
+<h2>Панель администратора</h2>
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Пользователи</h5>
+                <p class="card-text display-6">{{ total_users }}</p>
+                <a href="{{ url_for('admin.users') }}" class="btn btn-light">Управление</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Продажи</h5>
+                <p class="card-text display-6">{{ total_sales }}</p>
+                <a href="{{ url_for('sales.list_sales') }}" class="btn btn-light">Список</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Выручка</h5>
+                <p class="card-text display-6">{{ total_revenue }} ₽</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Низкий запас</h5>
+                <p class="card-text display-6">{{ low_stock }}</p>
+                <a href="{{ url_for('products.list_products') }}" class="btn btn-light">Пополнить</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">Управление каталогом</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <a href="{{ url_for('categories.list_categories') }}" class="btn btn-outline-primary">Категории</a>
+                    <a href="{{ url_for('suppliers.list_suppliers') }}" class="btn btn-outline-primary">Поставщики</a>
+                </div>
+                <hr>
+                <p>Количество категорий: <strong>{{ categories_count }}</strong></p>
+                <p>Количество поставщиков: <strong>{{ suppliers_count }}</strong></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">Быстрые действия</h5>
+            </div>
+            <div class="card-body">
+                <a href="{{ url_for('sales.create_sale') }}" class="btn btn-success w-100 mb-2">➕ Новая продажа</a>
+                <a href="{{ url_for('products.add_product') }}" class="btn btn-primary w-100 mb-2">➕ Добавить товар</a>
+                <a href="{{ url_for('customers.add_customer') }}" class="btn btn-primary w-100">➕ Добавить клиента</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">Товары с низким запасом (менее 10)</h5>
+            </div>
+            <div class="card-body">
+                {% if low_stock_products %}
+                    <ul class="list-group">
+                        {% for product in low_stock_products %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                {{ product.name }}
+                                <span class="badge bg-warning rounded-pill">{{ product.stock }} шт.</span>
+                                <a href="{{ url_for('products.edit_product', id=product.id) }}" class="btn btn-sm btn-outline-primary">Пополнить</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted">Нет товаров с низким запасом.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">Поддержка</h5>
+            </div>
+            <div class="card-body">
+                <p>Сообщения от пользователей поступают в раздел поддержки.</p>
+                <a href="{{ url_for('admin.support_messages') }}" class="btn btn-primary">Перейти к сообщениям</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

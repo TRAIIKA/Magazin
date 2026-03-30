@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Популярные товары{% endblock %}
+{% block content %}
+<h2>📈 Самые продаваемые товары</h2>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Товар</th>
+            <th>Продано (шт.)</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in popular %}
+        <tr>
+            <td>{{ p.name }}</td>
+            <td>{{ p.sold }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="2">Нет данных</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+<a href="{{ url_for('reports.index') }}" class="btn btn-secondary">Назад</a>
+{% endblock %}

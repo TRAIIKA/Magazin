@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редактирование категории' if category else 'Добавление категории' }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0">{{ 'Редактирование категории' if category else 'Добавление категории' }}</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Название</label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ category.name if category else '' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Описание</label>
+                        <textarea class="form-control" id="description" name="description" rows="3">{{ category.description if category else '' }}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success">Сохранить</button>
+                    <a href="{{ url_for('categories.list_categories') }}" class="btn btn-secondary">Отмена</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

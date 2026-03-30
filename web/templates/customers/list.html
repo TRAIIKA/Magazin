@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Клиенты{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Клиенты</h2>
+    {% if current_user.is_manager() %}
+        <a href="{{ url_for('customers.add_customer') }}" class="btn btn-primary">Добавить клиента</a>
+    {% endif %}
+</div>
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+    {% for customer in customers %}
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            {% if customer.image_url %}
+                <img src="{{ customer.image_url }}" class="card-img-top" alt="{{ customer.name }}" style="height: 200px; object-fit: cover;">
+            {% else %}
+                <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 200px;">
+                    <i class="bi bi-person-circle fs-1"></i>
+                </div>
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ customer.name }}</h5>
+                <p class="card-text">
+                    {% if customer.phone %}<i class="bi bi-telephone"></i> {{ customer.phone }}<br>{% endif %}
+                    {% if customer.email %}<i class="bi bi-envelope"></i> {{ customer.email }}<br>{% endif %}
+                    {% if customer.address %}<i class="bi bi-geo-alt"></i> {{ customer.address }}{% endif %}
+                </p>
+            </div>
+            <div class="card-footer bg-transparent border-top-0 d-flex justify-content-between">
+                {% if current_user.is_manager() %}
+                    <a href="{{ url_for('customers.edit_customer', id=customer.id) }}" class="btn btn-sm btn-warning">Изменить</a>
+                {% endif %}
+                {% if current_user.is_admin() %}
+                    <a href="{{ url_for('customers.delete_customer', id=customer.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Удалить клиента?')">Удалить</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Создать продажу{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Новая продажа</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" id="saleForm">
+                    <div class="mb-3">
+                        <label for="customer_id" class="form-label">Клиент (необязательно)</label>
+                        <select class="form-select" id="customer_id" name="customer_id">
+                            <option value="">-- Без клиента --</option>
+                            {% for customer in customers %}
+                                <option value="{{ customer.id }}">{{ customer.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="category_filter" class="form-label">Категория товара (фильтр)</label>
+                        <select class="form-select" id="category_filter">
+                            <option value="">Все категории</option>
+                            {% for category in categories %}
+                                <option value="{{ category.id }}">{{ category.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Товары в чеке</label>
+                        <div id="items-container">
+                            <div class="item-row row mb-2">
+                                <div class="col-md-4">
+                                    <select name="product_id[]" class="form-select product-select" required>
+                                        <option value="">-- Выберите товар --</option>
+                                        {% for product in products %}
+                                            <option value="{{ product.id }}" data-price="{{ product.price }}">{{ product.name }} ({{ product.price }} ₽, остаток: {{ product.stock }})</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <input type="number" name="quantity[]" class="form-control quantity" value="1" min="1" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="number" name="discount[]" class="form-control discount" value="0" step="0.01" placeholder="Скидка (₽)">
+                                </div>
+                                <div class="col-md-2">
+                                    <span class="item-total form-control-plaintext">0.00 ₽</span>
+                                </div>
+                                <div class="col-md-1">
+                                    <button type="button" class="btn btn-danger btn-sm remove-row">×</button>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm mt-2" id="add-item">+ Добавить товар</button>
+                    </div>
+
+                    <div class="mb-3 text-end">
+                        <strong>Итого: <span id="grand-total">0.00</span> ₽</strong>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Оформить продажу</button>
+                    <a href="{{ url_for('sales.list_sales') }}" class="btn btn-secondary">Отмена</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Продукты из Python
+    const products = {{ products|tojson }};
+
+    // Функция обновления итоговой суммы и пересчёта каждой строки
+    function updateTotals() {
+        let grand = 0;
+        document.querySelectorAll('.item-row').forEach(row => {
+            const select = row.querySelector('.product-select');
+            const quantityInput = row.querySelector('.quantity');
+            const discountInput = row.querySelector('.discount');
+            const totalSpan = row.querySelector('.item-total');
+
+            const productId = select.value;
+            const quantity = parseInt(quantityInput.value) || 0;
+            const discount = parseFloat(discountInput.value) || 0;
+
+            let product = products.find(p => p.id == productId);
+            let price = product ? product.price : 0;
+            let total = quantity * price - discount;
+            if (total < 0) total = 0;
+            totalSpan.innerText = total.toFixed(2) + ' ₽';
+            grand += total;
+        });
+        document.getElementById('grand-total').innerText = grand.toFixed(2);
+    }
+
+    // Добавление новой строки
+    function addItemRow() {
+        const container = document.getElementById('items-container');
+        const newRow = container.children[0].cloneNode(true);
+        // Очищаем значения
+        newRow.querySelector('.product-select').value = '';
+        newRow.querySelector('.quantity').value = '1';
+        newRow.querySelector('.discount').value = '0';
+        newRow.querySelector('.item-total').innerText = '0.00 ₽';
+        // Привязываем события
+        attachRowEvents(newRow);
+        container.appendChild(newRow);
+        updateTotals();
+        // Обновляем фильтрацию категорий для всех селектов
+        updateCategoryFilter();
+    }
+
+    // Привязка событий к строке
+    function attachRowEvents(row) {
+        row.querySelector('.product-select').addEventListener('change', () => {
+            updateTotals();
+            // после изменения товара обновляем фильтр категории? нет, фильтр глобальный
+        });
+        row.querySelector('.quantity').addEventListener('input', updateTotals);
+        row.querySelector('.discount').addEventListener('input', updateTotals);
+        row.querySelector('.remove-row').addEventListener('click', () => {
+            if (document.querySelectorAll('.item-row').length > 1) {
+                row.remove();
+                updateTotals();
+            } else {
+                alert('Нельзя удалить последний товар');
+            }
+        });
+    }
+
+    // Фильтрация товаров по категории во всех селектах
+    function updateCategoryFilter() {
+        const categoryId = document.getElementById('category_filter').value;
+        const selects = document.querySelectorAll('.product-select');
+        selects.forEach(select => {
+            const currentValue = select.value;
+            // Сохраняем все опции
+            const options = select.querySelectorAll('option');
+            options.forEach(opt => {
+                const productId = opt.value;
+                if (productId === '') return; // пустая опция
+                const product = products.find(p => p.id == productId);
+                if (!product) return;
+                const match = !categoryId || product.category_id == categoryId;
+                opt.style.display = match ? '' : 'none';
+            });
+            // Если выбранное значение больше не отображается, сбрасываем селект
+            const selectedOpt = select.options[select.selectedIndex];
+            if (selectedOpt && selectedOpt.style.display === 'none') {
+                select.value = '';
+                updateTotals();
+            }
+        });
+    }
+
+    // Инициализация
+    document.addEventListener('DOMContentLoaded', () => {
+        // Привязываем события к существующим строкам
+        document.querySelectorAll('.item-row').forEach(row => attachRowEvents(row));
+        document.getElementById('add-item').addEventListener('click', addItemRow);
+        document.getElementById('category_filter').addEventListener('change', updateCategoryFilter);
+        updateTotals();
+        updateCategoryFilter();
+    });
+</script>
+{% endblock %}

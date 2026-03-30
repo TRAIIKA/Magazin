@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Мои обращения в поддержку{% endblock %}
+{% block content %}
+<h2>Мои обращения в поддержку</h2>
+<div class="row">
+    <div class="col-12">
+        {% if messages %}
+            <div class="list-group">
+                {% for msg in messages %}
+                    <div class="list-group-item mb-3 {% if msg.reply %}border-success{% endif %}">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">
+                                Отправлено: {{ msg.created_at.strftime('%d.%m.%Y %H:%M') }}
+                                {% if msg.reply %}
+                                    <span class="badge bg-success ms-2">Отвечено</span>
+                                {% else %}
+                                    <span class="badge bg-warning ms-2">Ожидает ответа</span>
+                                {% endif %}
+                            </h5>
+                        </div>
+                        <p class="mb-1"><strong>Ваше сообщение:</strong> {{ msg.message }}</p>
+                        {% if msg.reply %}
+                            <hr>
+                            <p class="mb-1"><strong>Ответ поддержки:</strong> {{ msg.reply }}</p>
+                            <small class="text-muted">Ответ получен: {{ msg.updated_at.strftime('%d.%m.%Y %H:%M') if msg.updated_at else msg.created_at.strftime('%d.%m.%Y %H:%M') }}</small>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                У вас пока нет обращений в поддержку.
+                <a href="#" onclick="openSupportModal()" class="alert-link">Написать сообщение</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

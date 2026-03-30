@@ -1,0 +1,28 @@
+{% extends "public/base.html" %}
+{% block title %}Мои заказы{% endblock %}
+{% block content %}
+<h2>История заказов</h2>
+{% if sales %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>№ заказа</th>
+            <th>Дата</th>
+            <th>Сумма</th>
+            <th></th>
+        </thead>
+    <tbody>
+        {% for sale in sales %}
+        <tr>
+            <td>{{ sale.id }}</td>
+            <td>{{ sale.date.strftime('%d.%m.%Y %H:%M') }}</td>
+            <td>{{ sale.total }} ₽</td>
+            <td><a href="{{ url_for('public.order_detail', id=sale.id) }}" class="btn btn-sm btn-info">Детали</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>У вас ещё нет заказов.</p>
+{% endif %}
+{% endblock %}

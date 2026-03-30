@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Отчёты{% endblock %}
+{% block content %}
+<h2>Отчёты</h2>
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header">Продажи за период</div>
+            <div class="card-body">
+                <form method="get" action="{{ url_for('reports.sales_by_period') }}">
+                    <div class="mb-3">
+                        <label for="start_date" class="form-label">Дата начала</label>
+                        <input type="date" class="form-control" id="start_date" name="start_date" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="end_date" class="form-label">Дата окончания</label>
+                        <input type="date" class="form-control" id="end_date" name="end_date" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Показать</button>
+                </form>
+                {% if sales is defined %}
+                    <hr>
+                    <h5>Результат</h5>
+                    <p>Общая выручка: <strong>{{ total_revenue }} ₽</strong></p>
+                    <p>Количество продаж: {{ sales|length }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Топ-10 товаров</div>
+            <div class="card-body">
+                <a href="{{ url_for('reports.top_products') }}" class="btn btn-success">Показать</a>
+                {% if top_products %}
+                    <hr>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Товар</th>
+                                <th>Продано</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in top_products %}
+                            <tr>
+                                <td>{{ product[0] }}</td>
+                                <td>{{ product[1] }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

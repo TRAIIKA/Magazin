@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Добавить поставку{% endblock %}
+{% block content %}
+<h2>Добавить поставку</h2>
+
+<form method="post" id="purchaseForm">
+    <div class="mb-3">
+        <label for="supplier_id" class="form-label">Поставщик</label>
+        <select name="supplier_id" id="supplier_id" class="form-select" required>
+            <option value="">-- Выберите поставщика --</option>
+            {% for s in suppliers %}
+            <option value="{{ s.id }}">{{ s.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Товары в поставке</label>
+        <div id="items-container">
+            <div class="item-row row mb-2">
+                <div class="col-md-5">
+                    <select name="product_id[]" class="form-select product-select" required>
+                        <option value="">-- Выберите товар --</option>
+                        {% for p in products %}
+                        <option value="{{ p.id }}" data-cost="{{ p.cost_price or 0 }}" data-stock="{{ p.stock }}">{{ p.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <input type="number" name="quantity[]" class="form-control quantity" placeholder="Кол-во" min="1" required>
+                </div>
+                <div class="col-md-3">
+                    <input type="number" step="0.01" name="cost_price[]" class="form-control cost-price" placeholder="Цена закупки" required>
+                </div>
+                <div class="col-md-1">
+                    <button type="button" class="btn btn-danger btn-sm remove-row">×</button>
+                </div>
+            </div>
+        </div>
+        <button type="button" id="add-item" class="btn btn-secondary btn-sm mt-2">+ Добавить товар</button>
+    </div>
+
+    <div class="mb-3 text-end">
+        <strong>Итого: <span id="grand-total">0.00</span> ₽</strong>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Сохранить поставку</button>
+    <a href="{{ url_for('purchases.list_purchases') }}" class="btn btn-secondary">Отмена</a>
+</form>
+
+<script>
+    // Функция пересчёта итоговой суммы
+    function updateGrandTotal() {
+        let total = 0;
+        document.querySelectorAll('.item-row').forEach(row => {
+            const qty = parseFloat(row.querySelector('.quantity').value) || 0;
+            const cost = parseFloat(row.querySelector('.cost-price').value) || 0;
+            total += qty * cost;
+        });
+        document.getElementById('grand-total').innerText = total.toFixed(2);
+    }
+
+    // Привязка событий к строке
+    function attachRowEvents(row) {
+        const qtyInput = row.querySelector('.quantity');
+        const costInput = row.querySelector('.cost-price');
+        qtyInput.addEventListener('input', updateGrandTotal);
+        costInput.addEventListener('input', updateGrandTotal);
+        row.querySelector('.remove-row').addEventListener('click', () => {
+            if (document.querySelectorAll('.item-row').length > 1) {
+                row.remove();
+                updateGrandTotal();
+            } else {
+                alert('Нельзя удалить последний товар');
+            }
+        });
+    }
+
+    // Добавление новой строки
+    function addItemRow() {
+        const container = document.getElementById('items-container');
+        const originalRow = container.querySelector('.item-row');
+        const newRow = originalRow.cloneNode(true);
+        // Очищаем значения
+        newRow.querySelector('.product-select').value = '';
+        newRow.querySelector('.quantity').value = '';
+        newRow.querySelector('.cost-price').value = '';
+        // Привязываем события
+        attachRowEvents(newRow);
+        container.appendChild(newRow);
+        updateGrandTotal();
+    }
+
+    // Инициализация при загрузке
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.item-row').forEach(row => attachRowEvents(row));
+        document.getElementById('add-item').addEventListener('click', addItemRow);
+        updateGrandTotal();
+    });
+</script>
+{% endblock %}

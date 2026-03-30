@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Акции{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Акции и скидки</h2>
+    <a href="{{ url_for('promotions.add_promotion') }}" class="btn btn-primary">➕ Добавить акцию</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Название</th>
+                <th>Тип</th>
+                <th>Значение</th>
+                <th>Применяется к</th>
+                <th>Период действия</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for promo in promotions %}
+            <tr>
+                <td>{{ promo.id }}</td>
+                <td>{{ promo.name }}</td>
+                <td>
+                    {% if promo.type == 'percent' %}
+                        <span class="badge bg-info">Процент</span>
+                    {% else %}
+                        <span class="badge bg-warning">Фиксированная</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if promo.type == 'percent' %}
+                        {{ promo.value }}%
+                    {% else %}
+                        {{ promo.value }} ₽
+                    {% endif %}
+                </td>
+                <td>
+                    {% if promo.applicable_to_all %}
+                        <span class="badge bg-secondary">На все товары</span>
+                    {% elif promo.product_id %}
+                        Товар: {{ promo.product.name }}
+                    {% elif promo.category_id %}
+                        Категория: {{ promo.category.name }}
+                    {% else %}
+                        <span class="badge bg-light text-dark">Не указано</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {{ promo.start_date.strftime('%d.%m.%Y') }} – {{ promo.end_date.strftime('%d.%m.%Y') }}
+                </td>
+                <td>
+                    <a href="{{ url_for('promotions.edit_promotion', id=promo.id) }}" class="btn btn-sm btn-warning">Изменить</a>
+                    <a href="{{ url_for('promotions.delete_promotion', id=promo.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Удалить акцию?')">Удалить</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" class="text-center">Акций пока нет</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Возвраты товаров{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Возвраты товаров</h2>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Дата</th>
+                <th>Продажа #</th>
+                <th>Клиент</th>
+                <th>Сумма возврата (₽)</th>
+                <th>Причина</th>
+                <th>Оформил</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for return_item in returns %}
+            <tr>
+                <td>{{ return_item.id }}</td>
+                <td>{{ return_item.date.strftime('%d.%m.%Y %H:%M') }}</td>
+                <td>
+                    <a href="{{ url_for('sales.invoice', id=return_item.sale_id) }}">#{{ return_item.sale_id }}</a>
+                </td>
+                <td>{{ return_item.sale.customer.name if return_item.sale.customer else 'Не указан' }}</td>
+                <td>{{ "%.2f"|format(return_item.total_refund) }}</td>
+                <td>{{ return_item.reason or '-' }}</td>
+                <td>{{ return_item.user.full_name or return_item.user.username }}</td>
+                <td>
+                    <a href="{{ url_for('returns.view_return', id=return_item.id) }}" class="btn btn-sm btn-info">Детали</a>
+                    {% if current_user.is_admin() %}
+                        <a href="{{ url_for('returns.delete_return', id=return_item.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Удалить возврат?')">Удалить</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8" class="text-center">Возвратов пока нет</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Журнал аудита{% endblock %}
+{% block content %}
+<h2>Журнал действий пользователей</h2>
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Дата/время</th>
+                <th>Пользователь</th>
+                <th>Действие</th>
+                <th>Детали</th>
+                <th>IP-адрес</th>
+            </thead>
+        <tbody>
+            {% for log in logs.items %}
+            <tr>
+                <td>{{ log.created_at.strftime('%d.%m.%Y %H:%M:%S') }}</td>
+                <td>{{ log.user.username if log.user else 'Аноним' }}</td>
+                <td>{{ log.action }}</td>
+                <td>{{ log.details or '-' }}</td>
+                <td>{{ log.ip_address or '-' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Пагинация -->
+<nav aria-label="...">
+    <ul class="pagination">
+        {% for page_num in logs.iter_pages() %}
+            {% if page_num %}
+                <li class="page-item {% if logs.page == page_num %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('audit.view_logs', page=page_num) }}">{{ page_num }}</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">…</span></li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+</nav>
+
+<a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Назад</a>
+{% endblock %}

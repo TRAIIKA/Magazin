@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Поставки товаров{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Поставки товаров</h2>
+    <a href="{{ url_for('purchases.add_purchase') }}" class="btn btn-primary">➕ Новая поставка</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Дата</th>
+                <th>Поставщик</th>
+                <th>Сумма (₽)</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for purchase in purchases %}
+            <tr>
+                <td>{{ purchase.id }}</td>
+                <td>{{ purchase.date.strftime('%d.%m.%Y %H:%M') }}</td>
+                <td>{{ purchase.supplier.name if purchase.supplier else 'Не указан' }}</td>
+                <td>{{ "%.2f"|format(purchase.total) }}</td>
+                <td>
+                    <a href="{{ url_for('purchases.view_purchase', id=purchase.id) }}" class="btn btn-sm btn-info">Детали</a>
+                    {% if current_user.is_admin() %}
+                        <a href="{{ url_for('purchases.delete_purchase', id=purchase.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Удалить поставку? Это действие необратимо.')">Удалить</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="text-center">Нет ни одной поставки</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

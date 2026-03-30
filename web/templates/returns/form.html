@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Оформление возврата по продаже #{{ sale.id }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">Возврат товаров по продаже #{{ sale.id }}</h4>
+            </div>
+            <div class="card-body">
+                <p><strong>Дата продажи:</strong> {{ sale.date.strftime('%d.%m.%Y %H:%M') }}</p>
+                <p><strong>Клиент:</strong> {{ sale.customer.name if sale.customer else 'Не указан' }}</p>
+                <p><strong>Кассир:</strong> {{ sale.user.full_name or sale.user.username }}</p>
+                <hr>
+
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Выберите товары для возврата</label>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Товар</th>
+                                    <th>Цена (₽)</th>
+                                    <th>Кол-во в продаже</th>
+                                    <th>Кол-во к возврату</th>
+                                    <th>Сумма возврата</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in sale.items %}
+                                <tr>
+                                    <td>{{ item.product.name }}</td>
+                                    <td>{{ item.price }}</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td>
+                                        <input type="number" name="item_{{ item.id }}" class="form-control return-quantity" data-price="{{ item.price }}" data-discount="{{ item.discount }}" data-quantity="{{ item.quantity }}" min="0" max="{{ item.quantity }}" value="0" step="1">
+                                    </td>
+                                    <td class="item-refund-total">0.00</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="reason" class="form-label">Причина возврата (необязательно)</label>
+                        <textarea class="form-control" id="reason" name="reason" rows="3"></textarea>
+                    </div>
+
+                    <div class="mb-3 text-end">
+                        <strong>Общая сумма возврата: <span id="total-refund">0.00</span> ₽</strong>
+                    </div>
+
+                    <button type="submit" class="btn btn-danger">Оформить возврат</button>
+                    <a href="{{ url_for('sales.list_sales') }}" class="btn btn-secondary">Отмена</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Функция пересчёта итоговой суммы возврата
+    function updateRefundTotals() {
+        let total = 0;
+        document.querySelectorAll('.return-quantity').forEach(input => {
+            const quantity = parseInt(input.value) || 0;
+            const price = parseFloat(input.getAttribute('data-price')) || 0;
+            const discount = parseFloat(input.getAttribute('data-discount')) || 0;
+            const maxQty = parseInt(input.getAttribute('data-quantity')) || 0;
+            if (quantity > maxQty) input.value = maxQty;
+
+            // Сумма возврата = (цена * кол-во) - пропорциональная скидка
+            let refundAmount = (price * quantity) - (discount * (quantity / maxQty));
+            if (refundAmount < 0) refundAmount = 0;
+            const rowTotalSpan = input.closest('tr').querySelector('.item-refund-total');
+            rowTotalSpan.innerText = refundAmount.toFixed(2);
+            total += refundAmount;
+        });
+        document.getElementById('total-refund').innerText = total.toFixed(2);
+    }
+
+    // Привязка событий
+    document.querySelectorAll('.return-quantity').forEach(input => {
+        input.addEventListener('input', updateRefundTotals);
+    });
+    updateRefundTotals();
+</script>
+{% endblock %}

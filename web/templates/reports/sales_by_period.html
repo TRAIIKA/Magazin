@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Продажи за период{% endblock %}
+{% block content %}
+<h2>📅 Продажи за период</h2>
+<form method="post" class="row g-3 mb-4">
+    <div class="col-auto">
+        <label for="start_date" class="visually-hidden">Дата начала</label>
+        <input type="date" class="form-control" id="start_date" name="start_date" value="{{ start_date }}" required>
+    </div>
+    <div class="col-auto">
+        <label for="end_date" class="visually-hidden">Дата окончания</label>
+        <input type="date" class="form-control" id="end_date" name="end_date" value="{{ end_date }}" required>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Показать</button>
+    </div>
+</form>
+
+{% if sales_data %}
+<canvas id="salesChart" width="400" height="200"></canvas>
+<table class="table table-striped mt-3">
+    <thead>
+        <tr>
+            <th>Дата</th>
+            <th>Сумма продаж (₽)</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in sales_data %}
+        <tr>
+            <td>{{ item.date }}</td>
+            <td>{{ "%.2f"|format(item.total) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('salesChart').getContext('2d');
+    const salesChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [{% for item in sales_data %}'{{ item.date }}',{% endfor %}],
+            datasets: [{
+                label: 'Выручка (₽)',
+                data: [{% for item in sales_data %}{{ item.total }},{% endfor %}],
+                backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+{% elif request.method == 'POST' %}
+<p>Нет данных за указанный период.</p>
+{% endif %}
+
+<a href="{{ url_for('reports.index') }}" class="btn btn-secondary">Назад</a>
+{% endblock %}
